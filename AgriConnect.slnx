@@ -1,3 +1,6 @@
 <Solution>
+  <Project Path="AgriConnect.AdministrationService/AgriConnect.AdministrationService.csproj" />
   <Project Path="AgriConnect.FarmerService/AgriConnect.FarmerService.csproj" />
+  <Project Path="AgriConnect.OfficerService/AgriConnect.OfficerService.csproj" />
+  <Project Path="AgriConnect.SupplierService/AgriConnect.SupplierService.csproj" />
 </Solution>
