@@ -5,6 +5,9 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using System.Security.Claims;
 
 namespace AgriConnect.FarmerService.Controllers
 {
@@ -70,7 +73,26 @@ namespace AgriConnect.FarmerService.Controllers
                 return Unauthorized("Invalid email or password");
             }
 
-            return Ok("Login successful");
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, farmer.FarmerId.ToString()),
+                new Claim(ClaimTypes.Name, farmer.FullName),
+                new Claim(ClaimTypes.Email, farmer.Email),
+                new Claim(ClaimTypes.Role, "Farmer")
+            };
+
+            var identity = new ClaimsIdentity(
+                claims, CookieAuthenticationDefaults.AuthenticationScheme);
+
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                new ClaimsPrincipal(identity));
+
+            return Ok(new
+            {
+                Message = "Login successful",
+                FarmerId = farmer.FarmerId
+            });
         }
     }
 }

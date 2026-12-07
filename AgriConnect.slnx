@@ -3,4 +3,5 @@
   <Project Path="AgriConnect.FarmerService/AgriConnect.FarmerService.csproj" />
   <Project Path="AgriConnect.OfficerService/AgriConnect.OfficerService.csproj" />
   <Project Path="AgriConnect.SupplierService/AgriConnect.SupplierService.csproj" />
+  <Project Path="AgriConnect.Web/AgriConnect.Web.csproj" Id="17dc4245-5e42-4631-b60f-14f0f35357f2" />
 </Solution>

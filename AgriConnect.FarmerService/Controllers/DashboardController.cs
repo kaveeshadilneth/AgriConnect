@@ -1,6 +1,8 @@
 ﻿using AgriConnect.FarmerService.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace AgriConnect.FarmerService.Controllers
 {
@@ -15,9 +17,17 @@ namespace AgriConnect.FarmerService.Controllers
             this.dbContext = dbContext;
         }
 
+        [Authorize(Roles = "Farmer")]
         [HttpGet("{farmerId}")]
         public async Task<IActionResult> GetDashboard(int farmerId)
         {
+            var loggedInFarmerId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (loggedInFarmerId != farmerId.ToString())
+            {
+                return Forbid();
+            }
             var farmer = await dbContext.Farmers.FindAsync(farmerId);
 
             if (farmer == null)

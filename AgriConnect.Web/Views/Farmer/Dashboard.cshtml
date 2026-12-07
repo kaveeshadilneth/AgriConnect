@@ -1,0 +1,80 @@
+﻿@model AgriConnect.Web.Models.FarmerDashboardModel
+
+@{
+    ViewData["Title"] = "Farmer Dashboard";
+}
+
+<h2 class="mb-4">Farmer Dashboard</h2>
+
+<div class="mb-4">
+
+    <a asp-controller="Farmer"
+       asp-action="SupplyRequest"
+       class="btn btn-success">
+        Create Supply Request
+    </a>
+
+    <a asp-controller="Farmer"
+       asp-action="CropListing"
+       class="btn btn-success">
+        Publish Crop Listing
+    </a>
+
+    <form asp-controller="Farmer"
+          asp-action="Logout"
+          method="post"
+          class="d-inline">
+
+        <button type="submit" class="btn btn-danger">
+            Logout
+        </button>
+
+    </form>
+
+</div>
+
+<div class="row g-3">
+
+    <div class="col-md-4">
+        <div class="card bg-primary text-white p-3">
+            <h5>Total Supply Requests</h5>
+            <h2>@Model.TotalSupplyRequests</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card bg-warning p-3">
+            <h5>Pending Requests</h5>
+            <h2>@Model.PendingRequests</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card bg-success text-white p-3">
+            <h5>Approved Requests</h5>
+            <h2>@Model.ApprovedRequests</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card bg-danger text-white p-3">
+            <h5>Rejected Requests</h5>
+            <h2>@Model.RejectedRequests</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card bg-info p-3">
+            <h5>Total Crop Listings</h5>
+            <h2>@Model.TotalCropListings</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card bg-secondary text-white p-3">
+            <h5>Confirmed Orders</h5>
+            <h2>@Model.TotalConfirmedOrders</h2>
+        </div>
+    </div>
+
+</div>

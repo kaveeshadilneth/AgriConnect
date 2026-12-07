@@ -1,0 +1,56 @@
+﻿@model AgriConnect.Web.Models.SupplyRequestModel
+
+@{
+    ViewData["Title"] = "Supply Request";
+}
+
+<h2 class="mb-4">Create Supply Request</h2>
+
+<form asp-controller="Farmer" asp-action="SupplyRequest" method="post">
+
+    <div asp-validation-summary="ModelOnly"
+         class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="ItemName">Item Name</label>
+        <input asp-for="ItemName" class="form-control" />
+        <span asp-validation-for="ItemName"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Quantity"></label>
+        <input asp-for="Quantity" class="form-control" />
+        <span asp-validation-for="Quantity"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="DeliveryLocation">Delivery Location</label>
+        <input asp-for="DeliveryLocation" class="form-control" />
+        <span asp-validation-for="DeliveryLocation"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="PreferredDeliveryDate">Preferred Delivery Date</label>
+        <input asp-for="PreferredDeliveryDate" type="date"
+               class="form-control" />
+        <span asp-validation-for="PreferredDeliveryDate"
+              class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-success">
+        Submit Request
+    </button>
+
+    <a asp-controller="Farmer" asp-action="Dashboard"
+       class="btn btn-secondary">
+        Back to Dashboard
+    </a>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
