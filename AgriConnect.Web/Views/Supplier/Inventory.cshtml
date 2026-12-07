@@ -1,0 +1,97 @@
+﻿@model List<AgriConnect.Web.Models.InventoryModel>
+
+@{
+    ViewData["Title"] = "Inventory Management";
+}
+
+<div class="container mt-4">
+
+    <h2>Inventory Management</h2>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.Error
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="mb-3 mt-3">
+
+        <a asp-action="AddInventory"
+           class="btn btn-primary">
+            Add Inventory
+        </a>
+
+        <a asp-action="Dashboard"
+           class="btn btn-secondary">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+    <table class="table table-bordered table-striped">
+
+        <thead>
+            <tr>
+                <th>Item Name</th>
+                <th>Stock Quantity</th>
+                <th>Unit Price (Rs.)</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.ItemName</td>
+
+                    <td>@item.StockQuantity</td>
+
+                    <td>@item.UnitPrice.ToString("N2")</td>
+
+                    <td>
+                        <a asp-action="EditInventory"
+                           asp-route-id="@item.InventoryId"
+                           class="btn btn-warning btn-sm">
+                            Edit
+                        </a>
+
+                        <form asp-action="DeleteInventory"
+                              asp-route-id="@item.InventoryId"
+                              method="post"
+                              class="d-inline"
+                              onsubmit="return confirm('Delete this inventory item?');">
+
+                            <button type="submit"
+                                    class="btn btn-danger btn-sm">
+                                Delete
+                            </button>
+
+                        </form>
+                    </td>
+                </tr>
+            }
+
+            @if (Model.Count == 0 && ViewBag.Error == null)
+            {
+                <tr>
+                    <td colspan="4" class="text-center">
+                        No inventory items available.
+                    </td>
+                </tr>
+            }
+
+        </tbody>
+
+    </table>
+
+</div>

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
+using System.Text.Json;
 
 namespace AgriConnect.AdministrationService.Controllers
 {
@@ -12,10 +13,17 @@ namespace AgriConnect.AdministrationService.Controllers
     public class DashboardController : ControllerBase
     {
         private readonly ApplicationDbContext dbContext;
+        private readonly IHttpClientFactory httpClientFactory;
+        private readonly IConfiguration configuration;
 
-        public DashboardController(ApplicationDbContext dbContext)
+        public DashboardController(
+            ApplicationDbContext dbContext,
+            IHttpClientFactory httpClientFactory,
+            IConfiguration configuration)
         {
             this.dbContext = dbContext;
+            this.httpClientFactory = httpClientFactory;
+            this.configuration = configuration;
         }
 
         [HttpGet("{administratorId}")]
@@ -38,28 +46,111 @@ namespace AgriConnect.AdministrationService.Controllers
                 return NotFound("Administrator not found");
             }
 
-            var dashboard = new
+            var apiKey =
+                configuration["ServiceAuthentication:AdminApiKey"];
+
+            if (string.IsNullOrWhiteSpace(apiKey))
             {
-                TotalAdministrators = await dbContext.Administrators
-                    .CountAsync(),
+                return StatusCode(500,
+                    "API key is not configured.");
+            }
 
-                TotalActivities = await dbContext.ActivityLogs
-                    .CountAsync(),
+            try
+            {
+                var dashboard = new
+                {
+                    TotalAdministrators =
+                        await dbContext.Administrators.CountAsync(),
 
-                FarmerActivities = await dbContext.ActivityLogs
-                    .CountAsync(a => a.UserRole == "Farmer"),
+                    TotalFarmers = await GetCount(
+                        "FarmerService",
+                        "api/AdminFarmers",
+                        apiKey),
 
-                SupplierActivities = await dbContext.ActivityLogs
-                    .CountAsync(a => a.UserRole == "Supplier"),
+                    TotalSuppliers = await GetCount(
+                        "SupplierService",
+                        "api/AdminSuppliers",
+                        apiKey),
 
-                OfficerActivities = await dbContext.ActivityLogs
-                    .CountAsync(a => a.UserRole == "Officer"),
+                    TotalOfficers = await GetCount(
+                        "OfficerService",
+                        "api/AdminOfficers",
+                        apiKey),
 
-                AdminActivities = await dbContext.ActivityLogs
-                    .CountAsync(a => a.UserRole == "Admin")
-            };
+                    TotalSupplyRequests = await GetCount(
+                        "FarmerService",
+                        "api/AdminTransactions/SupplyRequests",
+                        apiKey),
 
-            return Ok(dashboard);
+                    TotalQuotations = await GetCount(
+                        "SupplierService",
+                        "api/AdminTransactions/Quotations",
+                        apiKey),
+
+                    TotalOrders = await GetCount(
+                        "FarmerService",
+                        "api/AdminTransactions/Orders",
+                        apiKey),
+
+                    TotalDeliveries = await GetCount(
+                        "SupplierService",
+                        "api/AdminTransactions/Deliveries",
+                        apiKey),
+
+                    TotalActivities =
+                        await dbContext.ActivityLogs.CountAsync(),
+
+                    FarmerActivities = await dbContext.ActivityLogs
+                        .CountAsync(a => a.UserRole == "Farmer"),
+
+                    SupplierActivities = await dbContext.ActivityLogs
+                        .CountAsync(a => a.UserRole == "Supplier"),
+
+                    OfficerActivities = await dbContext.ActivityLogs
+                        .CountAsync(a => a.UserRole == "Officer"),
+
+                    AdminActivities = await dbContext.ActivityLogs
+                        .CountAsync(a => a.UserRole == "Admin")
+                };
+
+                return Ok(dashboard);
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(503,
+                    "Unable to retrieve dashboard information.");
+            }
+            catch (TaskCanceledException)
+            {
+                return StatusCode(503,
+                    "Service request timed out.");
+            }
+        }
+
+        private async Task<int> GetCount(
+            string serviceName,
+            string endpoint,
+            string apiKey)
+        {
+            var httpClient =
+                httpClientFactory.CreateClient(serviceName);
+
+            using var request = new HttpRequestMessage(
+                HttpMethod.Get, endpoint);
+
+            request.Headers.Add("X-Api-Key", apiKey);
+
+            using var response =
+                await httpClient.SendAsync(request);
+
+            response.EnsureSuccessStatusCode();
+
+            var json =
+                await response.Content.ReadAsStringAsync();
+
+            using var document = JsonDocument.Parse(json);
+
+            return document.RootElement.GetArrayLength();
         }
     }
 }

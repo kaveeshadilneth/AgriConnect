@@ -1,0 +1,79 @@
+﻿@model AgriConnect.Web.Models.SupplierQuotationModel
+
+@{
+    ViewData["Title"] = "Submit Quotation";
+}
+
+<div class="container mt-4">
+
+    <h2>Submit Quotation</h2>
+
+    <form asp-action="SubmitQuotation" method="post">
+
+        <input asp-for="SupplyRequestId" type="hidden" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger"></div>
+
+        <div class="mb-3">
+            <label class="form-label">
+                Supply Request ID
+            </label>
+
+            <input value="@Model.SupplyRequestId"
+                   class="form-control"
+                   readonly />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Price"
+                   class="form-label"></label>
+
+            <input asp-for="Price"
+                   type="number"
+                   step="0.01"
+                   class="form-control" />
+
+            <span asp-validation-for="Price"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="StockQuantity"
+                   class="form-label"></label>
+
+            <input asp-for="StockQuantity"
+                   class="form-control" />
+
+            <span asp-validation-for="StockQuantity"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="EstimatedDeliveryDate"
+                   class="form-label"></label>
+
+            <input asp-for="EstimatedDeliveryDate"
+                   type="date"
+                   class="form-control" />
+
+            <span asp-validation-for="EstimatedDeliveryDate"
+                  class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Submit Quotation
+        </button>
+
+        <a asp-action="SupplyRequests"
+           class="btn btn-secondary">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

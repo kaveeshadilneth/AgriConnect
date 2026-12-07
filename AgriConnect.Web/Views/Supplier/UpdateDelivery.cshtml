@@ -1,0 +1,80 @@
+﻿@model AgriConnect.Web.Models.SupplierDeliveryModel
+
+@{
+    ViewData["Title"] = "Update Delivery Status";
+}
+
+<div class="container mt-4">
+
+    <h2>Update Delivery Status</h2>
+
+    <form asp-action="UpdateDelivery" method="post">
+
+        <input asp-for="DeliveryId" type="hidden" />
+
+        <input asp-for="OrderId" type="hidden" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger"></div>
+
+        <div class="mb-3">
+            <label class="form-label">
+                Delivery ID
+            </label>
+
+            <input value="@Model.DeliveryId"
+                   class="form-control"
+                   readonly />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">
+                Order ID
+            </label>
+
+            <input value="@Model.OrderId"
+                   class="form-control"
+                   readonly />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Status"
+                   class="form-label"></label>
+
+            <select asp-for="Status"
+                    class="form-select">
+
+                <option value="Pending">
+                    Pending
+                </option>
+
+                <option value="Dispatched">
+                    Dispatched
+                </option>
+
+                <option value="Delivered">
+                    Delivered
+                </option>
+
+            </select>
+
+            <span asp-validation-for="Status"
+                  class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Update Status
+        </button>
+
+        <a asp-action="Deliveries"
+           class="btn btn-secondary">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,10 +1,11 @@
 ﻿using AgriConnect.OfficerService.Data;
 using AgriConnect.OfficerService.Model.DTOs;
 using AgriConnect.OfficerService.Model.Entity;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
+using System.Text.Json;
 
 namespace AgriConnect.OfficerService.Controllers
 {
@@ -14,10 +15,23 @@ namespace AgriConnect.OfficerService.Controllers
     public class VerificationController : ControllerBase
     {
         private readonly ApplicationDbContext dbContext;
+        private readonly HttpClient farmerClient;
+        private readonly HttpClient supplierClient;
+        private readonly IConfiguration configuration;
 
-        public VerificationController(ApplicationDbContext dbContext)
+        public VerificationController(
+            ApplicationDbContext dbContext,
+            IHttpClientFactory httpClientFactory,
+            IConfiguration configuration)
         {
             this.dbContext = dbContext;
+            this.configuration = configuration;
+
+            farmerClient =
+                httpClientFactory.CreateClient("FarmerService");
+
+            supplierClient =
+                httpClientFactory.CreateClient("SupplierService");
         }
 
         [HttpPost]
@@ -27,21 +41,10 @@ namespace AgriConnect.OfficerService.Controllers
             var officerId = int.Parse(
                 User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-            var existingVerification = await dbContext.Verifications
-                .FirstOrDefaultAsync(v =>
-                    v.SupplyRequestId ==
-                    addVerificationDTO.SupplyRequestId);
-
-            if (existingVerification != null)
-            {
-                return BadRequest(
-                    "This supply request has already been verified");
-            }
-
             if (addVerificationDTO.Status != "Approved" &&
                 addVerificationDTO.Status != "Rejected")
             {
-                return BadRequest("Invalid verification status");
+                return BadRequest("Invalid status.");
             }
 
             if (addVerificationDTO.Status == "Approved" &&
@@ -49,33 +52,112 @@ namespace AgriConnect.OfficerService.Controllers
                  addVerificationDTO.IsSuitable != true))
             {
                 return BadRequest(
-                    "Request must be compliant and suitable for approval");
+                    "Request must be compliant and suitable.");
             }
 
-            var verification = new Verification
+            var existingVerification =
+                await dbContext.Verifications.AnyAsync(x =>
+                    x.SupplyRequestId ==
+                    addVerificationDTO.SupplyRequestId);
+
+            if (existingVerification)
             {
-                OfficerId = officerId,
-                SupplyRequestId =
-                    addVerificationDTO.SupplyRequestId,
+                return BadRequest(
+                    "Request has already been verified.");
+            }
 
-                IsCompliant =
-                    addVerificationDTO.IsCompliant!.Value,
+            var apiKey =
+                configuration["ServiceAuthentication:OfficerApiKey"];
 
-                IsSuitable =
-                    addVerificationDTO.IsSuitable!.Value,
+            if (string.IsNullOrWhiteSpace(apiKey))
+            {
+                return StatusCode(500,
+                    "API key is not configured.");
+            }
 
-                Status = addVerificationDTO.Status,
+            try
+            {
+                using var quotationRequest =
+                    new HttpRequestMessage(
+                        HttpMethod.Get,
+                        $"api/OfficerQuotations/{addVerificationDTO.SupplyRequestId}");
 
-                Recommendations =
-                    addVerificationDTO.Recommendations,
+                quotationRequest.Headers.Add("X-Api-Key", apiKey);
 
-                VerificationDate = DateTime.UtcNow
-            };
+                using var quotationResponse =
+                    await supplierClient.SendAsync(quotationRequest);
 
-            await dbContext.Verifications.AddAsync(verification);
-            await dbContext.SaveChangesAsync();
+                if (!quotationResponse.IsSuccessStatusCode)
+                {
+                    return StatusCode(502,
+                        "Unable to retrieve quotations.");
+                }
 
-            return Ok(verification);
+                var json = await quotationResponse.Content
+                    .ReadAsStringAsync();
+
+                using var document = JsonDocument.Parse(json);
+
+                if (document.RootElement.GetArrayLength() == 0)
+                {
+                    return BadRequest(
+                        "No quotations available for verification.");
+                }
+
+                using var statusRequest =
+                    new HttpRequestMessage(
+                        HttpMethod.Put,
+                        $"api/OfficerRequests/{addVerificationDTO.SupplyRequestId}/Status");
+
+                statusRequest.Headers.Add("X-Api-Key", apiKey);
+
+                statusRequest.Content = JsonContent.Create(new
+                {
+                    Status = addVerificationDTO.Status
+                });
+
+                using var statusResponse =
+                    await farmerClient.SendAsync(statusRequest);
+
+                if (!statusResponse.IsSuccessStatusCode)
+                {
+                    return StatusCode(502,
+                        "Unable to update supply request status.");
+                }
+
+                var verification = new Verification
+                {
+                    OfficerId = officerId,
+
+                    SupplyRequestId =
+                        addVerificationDTO.SupplyRequestId,
+
+                    IsCompliant =
+                        addVerificationDTO.IsCompliant!.Value,
+
+                    IsSuitable =
+                        addVerificationDTO.IsSuitable!.Value,
+
+                    Status = addVerificationDTO.Status,
+
+                    Recommendations =
+                        addVerificationDTO.Recommendations,
+
+                    VerificationDate = DateTime.UtcNow
+                };
+
+                await dbContext.Verifications
+                    .AddAsync(verification);
+
+                await dbContext.SaveChangesAsync();
+
+                return Ok(verification);
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(503,
+                    "Required service is unavailable.");
+            }
         }
 
         [HttpGet]
@@ -85,7 +167,7 @@ namespace AgriConnect.OfficerService.Controllers
                 User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
             var verifications = await dbContext.Verifications
-                .Where(v => v.OfficerId == officerId)
+                .Where(x => x.OfficerId == officerId)
                 .ToListAsync();
 
             return Ok(verifications);

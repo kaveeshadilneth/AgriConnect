@@ -13,9 +13,40 @@ builder.Services.AddSession(options =>
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 });
 
+// Farmer Service
 builder.Services.AddHttpClient("FarmerService", client =>
 {
     client.BaseAddress = new Uri("https://localhost:7221/");
+})
+.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+{
+    UseCookies = false
+});
+
+// Supplier Service
+builder.Services.AddHttpClient("SupplierService", client =>
+{
+    client.BaseAddress = new Uri("https://localhost:7011/");
+})
+.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+{
+    UseCookies = false
+});
+
+// Officer Service
+builder.Services.AddHttpClient("OfficerService", client =>
+{
+    client.BaseAddress = new Uri("https://localhost:7269/");
+})
+.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+{
+    UseCookies = false
+});
+
+// Administration Service
+builder.Services.AddHttpClient("AdministrationService", client =>
+{
+    client.BaseAddress = new Uri("https://localhost:7278/");
 })
 .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
 {
@@ -28,7 +59,6 @@ var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
@@ -38,13 +68,11 @@ app.UseRouting();
 app.UseSession();
 app.UseAuthorization();
 
-
 app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
 
 app.Run();
