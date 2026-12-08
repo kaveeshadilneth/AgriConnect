@@ -1,0 +1,86 @@
+﻿@model List<AgriConnect.Web.Models.FarmerQuotationModel>
+
+@{
+    ViewData["Title"] = "Compare Quotations";
+}
+
+<div class="container mt-4">
+
+    <h2>Compare Quotations</h2>
+
+    <p>
+        Supply Request ID: @ViewBag.SupplyRequestId
+    </p>
+
+    <a asp-action="SupplyRequests"
+       class="btn btn-secondary mb-3">
+        Back to Supply Requests
+    </a>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.Error
+        </div>
+    }
+    else if (Model.Count == 0)
+    {
+        <div class="alert alert-info">
+            No quotations found.
+        </div>
+    }
+    else
+    {
+        <table class="table table-bordered table-striped">
+
+            <thead>
+                <tr>
+                    <th>Quotation ID</th>
+                    <th>Supplier</th>
+                    <th>Total Price (Rs.)</th>
+                    <th>Stock Quantity</th>
+                    <th>Estimated Delivery Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var quotation in Model)
+                {
+                    <tr>
+                        <td>@quotation.QuotationId</td>
+                        <td>@quotation.CompanyName</td>
+                        <td>@quotation.Price.ToString("N2")</td>
+                        <td>@quotation.StockQuantity</td>
+                        <td>
+                            @quotation.EstimatedDeliveryDate.ToString("dd/MM/yyyy")
+                        </td>
+
+                        <td>
+                            <form asp-action="ConfirmOrder"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="quotationId"
+                                       value="@quotation.QuotationId" />
+
+                                <input type="hidden"
+                                       name="supplyRequestId"
+                                       value="@quotation.SupplyRequestId" />
+
+                                <button type="submit"
+                                        class="btn btn-success btn-sm"
+                                        onclick="return confirm('Are you sure you want to confirm this order?');">
+                                    Confirm Order
+                                </button>
+
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+    }
+
+</div>

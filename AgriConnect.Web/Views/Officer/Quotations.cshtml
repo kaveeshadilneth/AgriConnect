@@ -1,0 +1,86 @@
+﻿@model List<AgriConnect.Web.Models.OfficerQuotationModel>
+
+@{
+    ViewData["Title"] = "Review Supplier Quotations";
+}
+
+<div class="container mt-4">
+
+    <h2>Review Supplier Quotations</h2>
+
+    <h5>Supply Request ID: @ViewBag.SupplyRequestId</h5>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.Error
+        </div>
+    }
+
+    <div class="mt-3 mb-3">
+
+        <a asp-action="SupplyRequests"
+           class="btn btn-secondary">
+            Back to Supply Requests
+        </a>
+
+    </div>
+
+    <table class="table table-bordered table-striped">
+
+        <thead>
+            <tr>
+                <th>Quotation ID</th>
+                <th>Supplier ID</th>
+                <th>Total Price (Rs.)</th>
+                <th>Stock Quantity</th>
+                <th>Estimated Delivery Date</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.QuotationId</td>
+
+                    <td>@item.SupplierId</td>
+
+                    <td>@item.Price.ToString("N2")</td>
+
+                    <td>@item.StockQuantity</td>
+
+                    <td>
+                        @item.EstimatedDeliveryDate.ToString("dd/MM/yyyy")
+                    </td>
+                </tr>
+            }
+
+            @if (Model.Count == 0 && ViewBag.Error == null)
+            {
+                <tr>
+                    <td colspan="5" class="text-center">
+                        No quotations available for this request.
+                    </td>
+                </tr>
+            }
+
+        </tbody>
+
+    </table>
+
+    @if (Model.Count > 0 && ViewBag.Error == null)
+    {
+        <div class="mt-3">
+
+            <a asp-action="Verify"
+               asp-route-id="@ViewBag.SupplyRequestId"
+               class="btn btn-primary">
+                Verify Supply Request
+            </a>
+
+        </div>
+    }
+
+</div>

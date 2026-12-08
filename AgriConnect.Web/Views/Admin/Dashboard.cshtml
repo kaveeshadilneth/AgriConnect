@@ -1,0 +1,160 @@
+﻿@model AgriConnect.Web.Models.AdminDashboardModel
+
+@{
+    ViewData["Title"] = "Administrator Dashboard";
+}
+
+<div class="container mt-4">
+
+    <h2>Administrator Dashboard</h2>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.Error
+        </div>
+    }
+    else
+    {
+        <div class="row mt-4">
+
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Total Administrators</h5>
+                        <h2>@Model.TotalAdministrators</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Total Farmers</h5>
+                        <h2>@Model.TotalFarmers</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Total Suppliers</h5>
+                        <h2>@Model.TotalSuppliers</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Total Officers</h5>
+                        <h2>@Model.TotalOfficers</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Total Supply Requests</h5>
+                        <h2>@Model.TotalSupplyRequests</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Total Quotations</h5>
+                        <h2>@Model.TotalQuotations</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Total Orders</h5>
+                        <h2>@Model.TotalOrders</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Total Deliveries</h5>
+                        <h2>@Model.TotalDeliveries</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Total Activities</h5>
+                        <h2>@Model.TotalActivities</h2>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    }
+
+    <div class="mt-3">
+
+        <a asp-action="Farmers"
+           class="btn btn-primary mb-2">
+            Manage Farmers
+        </a>
+
+        <a asp-action="Suppliers"
+           class="btn btn-primary mb-2">
+            Manage Suppliers
+        </a>
+
+        <a asp-action="Officers"
+           class="btn btn-primary mb-2">
+            Manage Officers
+        </a>
+
+        <a asp-action="SupplyRequests"
+           class="btn btn-primary mb-2">
+            Monitor Supply Requests
+        </a>
+
+        <a asp-action="Quotations"
+           class="btn btn-primary mb-2">
+            Monitor Quotations
+        </a>
+
+        <a asp-action="Orders"
+           class="btn btn-primary mb-2">
+            Monitor Orders
+        </a>
+
+        <a asp-action="Deliveries"
+           class="btn btn-primary mb-2">
+            Monitor Deliveries
+        </a>
+
+        <a asp-action="Activities"
+           class="btn btn-primary mb-2">
+            Monitor Activities
+        </a>
+
+        <form asp-action="Logout"
+              method="post"
+              class="d-inline">
+
+            <button type="submit"
+                    class="btn btn-danger mb-2">
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+
+</div>

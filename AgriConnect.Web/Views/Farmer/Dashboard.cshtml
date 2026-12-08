@@ -1,0 +1,113 @@
+﻿@model AgriConnect.Web.Models.FarmerDashboardModel
+
+@{
+    ViewData["Title"] = "Farmer Dashboard";
+}
+
+<div class="container mt-4">
+
+    <h2>Farmer Dashboard</h2>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.Error
+        </div>
+    }
+    else
+    {
+        <div class="row mt-4">
+
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Total Supply Requests</h5>
+                        <h2>@Model.TotalSupplyRequests</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Pending Requests</h5>
+                        <h2>@Model.PendingRequests</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Approved Requests</h5>
+                        <h2>@Model.ApprovedRequests</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Rejected Requests</h5>
+                        <h2>@Model.RejectedRequests</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Total Crop Listings</h5>
+                        <h2>@Model.TotalCropListings</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Total Confirmed Orders</h5>
+                        <h2>@Model.TotalConfirmedOrders</h2>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    }
+
+    <div class="mt-3">
+
+        <a asp-action="SupplyRequest"
+           class="btn btn-primary mb-2">
+            Create Supply Request
+        </a>
+
+        <a asp-action="SupplyRequests"
+           class="btn btn-primary mb-2">
+            My Supply Requests
+        </a>
+
+        <a asp-action="Orders"
+           class="btn btn-primary mb-2">
+            My Orders
+        </a>
+
+        <a asp-action="CropListing"
+           class="btn btn-success mb-2">
+            Publish Crop Listing
+        </a>
+
+        <form asp-action="Logout"
+              method="post"
+              class="d-inline">
+
+            <button type="submit"
+                    class="btn btn-danger mb-2">
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+
+</div>

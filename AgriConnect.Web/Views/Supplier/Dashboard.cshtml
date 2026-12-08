@@ -1,0 +1,103 @@
+﻿@model AgriConnect.Web.Models.SupplierDashboardModel
+
+@{
+    ViewData["Title"] = "Supplier Dashboard";
+}
+
+<div class="container mt-4">
+
+    <h2>Supplier Dashboard</h2>
+
+    <div class="row mt-4">
+
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Total Inventory Items</h5>
+                    <h2>@Model.TotalInventoryItems</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Total Quotations</h5>
+                    <h2>@Model.TotalQuotations</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Total Deliveries</h5>
+                    <h2>@Model.TotalDeliveries</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Pending Deliveries</h5>
+                    <h2>@Model.PendingDeliveries</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Dispatched Deliveries</h5>
+                    <h2>@Model.DispatchedDeliveries</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Completed Deliveries</h5>
+                    <h2>@Model.CompletedDeliveries</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="mt-3">
+
+        <a asp-action="Inventory"
+           class="btn btn-primary">
+            Manage Inventory
+        </a>
+
+        <a asp-action="SupplyRequests"
+           class="btn btn-primary">
+            View Supply Requests
+        </a>
+
+        <a asp-action="Quotations"
+           class="btn btn-primary">
+            My Quotations
+        </a>
+
+        <a asp-action="Deliveries"
+           class="btn btn-primary">
+            Manage Deliveries
+        </a>
+
+        <form asp-action="Logout"
+              method="post"
+              class="d-inline">
+
+            <button type="submit" class="btn btn-danger">
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
