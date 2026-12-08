@@ -1,0 +1,61 @@
+﻿@model List<AgriConnect.Web.Models.MarketplaceModel>
+
+@{
+    ViewData["Title"] = "Crop Marketplace";
+}
+
+<div class="container mt-4">
+
+    <h2>Crop Marketplace</h2>
+
+    <p>
+        Browse available crops and contact Farmers directly.
+    </p>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.Error
+        </div>
+    }
+    else if (Model.Count == 0)
+    {
+        <div class="alert alert-info">
+            No crop listings found.
+        </div>
+    }
+    else
+    {
+        <table class="table table-bordered table-striped">
+
+            <thead>
+                <tr>
+                    <th>Listing ID</th>
+                    <th>Crop Name</th>
+                    <th>Quantity</th>
+                    <th>Price (Rs.)</th>
+                    <th>Location</th>
+                    <th>Farmer Name</th>
+                    <th>Contact Number</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var crop in Model)
+                {
+                    <tr>
+                        <td>@crop.CropListingId</td>
+                        <td>@crop.CropName</td>
+                        <td>@crop.Quantity</td>
+                        <td>@crop.Price.ToString("N2")</td>
+                        <td>@crop.Location</td>
+                        <td>@crop.FullName</td>
+                        <td>@crop.PhoneNumber</td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+    }
+
+</div>

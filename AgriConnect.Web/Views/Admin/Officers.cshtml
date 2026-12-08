@@ -1,0 +1,85 @@
+﻿@model List<AgriConnect.Web.Models.AdminOfficerModel>
+
+@{
+    ViewData["Title"] = "Manage Officer Accounts";
+}
+
+<div class="container mt-4">
+
+    <h2>Manage Officer Accounts</h2>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.Error
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="mt-3 mb-3">
+
+        <a asp-action="Dashboard"
+           class="btn btn-secondary">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+    <table class="table table-bordered table-striped">
+
+        <thead>
+            <tr>
+                <th>Officer ID</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Phone Number</th>
+                <th>Region</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.OfficerId</td>
+
+                    <td>@item.FullName</td>
+
+                    <td>@item.Email</td>
+
+                    <td>@item.PhoneNumber</td>
+
+                    <td>@item.Region</td>
+
+                    <td>
+                        <a asp-action="EditOfficer"
+                           asp-route-id="@item.OfficerId"
+                           class="btn btn-primary btn-sm">
+                            Edit
+                        </a>
+                    </td>
+                </tr>
+            }
+
+            @if (Model.Count == 0 && ViewBag.Error == null)
+            {
+                <tr>
+                    <td colspan="6" class="text-center">
+                        No Officer accounts available.
+                    </td>
+                </tr>
+            }
+
+        </tbody>
+
+    </table>
+
+</div>

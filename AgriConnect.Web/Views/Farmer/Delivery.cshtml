@@ -1,0 +1,38 @@
+﻿@model AgriConnect.Web.Models.FarmerDeliveryModel
+
+@{
+    ViewData["Title"] = "Delivery Status";
+}
+
+<div class="container mt-4">
+
+    <h2>Delivery Status</h2>
+
+    <a asp-action="Orders"
+       class="btn btn-secondary mb-3">
+        Back to Orders
+    </a>
+
+    <table class="table table-bordered table-striped">
+
+        <thead>
+            <tr>
+                <th>Delivery ID</th>
+                <th>Order ID</th>
+                <th>Supplier ID</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <td>@Model.DeliveryId</td>
+                <td>@Model.OrderId</td>
+                <td>@Model.SupplierId</td>
+                <td>@Model.Status</td>
+            </tr>
+        </tbody>
+
+    </table>
+
+</div>

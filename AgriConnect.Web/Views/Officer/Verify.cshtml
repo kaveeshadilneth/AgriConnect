@@ -1,0 +1,117 @@
+﻿@model AgriConnect.Web.Models.OfficerVerificationModel
+
+@{
+    ViewData["Title"] = "Verify Supply Request";
+}
+
+<div class="container mt-4">
+
+    <h2>Verify Supply Request</h2>
+
+    <form asp-action="Verify" method="post">
+
+        <input asp-for="SupplyRequestId" type="hidden" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger"></div>
+
+        <div class="mb-3">
+
+            <label class="form-label">
+                Supply Request ID
+            </label>
+
+            <input value="@Model.SupplyRequestId"
+                   class="form-control"
+                   readonly />
+
+        </div>
+
+        <div class="mb-3">
+
+            <label asp-for="IsCompliant"
+                   class="form-label"></label>
+
+            <select asp-for="IsCompliant"
+                    class="form-select">
+
+                <option value="">Select Compliance</option>
+                <option value="true">Yes</option>
+                <option value="false">No</option>
+
+            </select>
+
+            <span asp-validation-for="IsCompliant"
+                  class="text-danger"></span>
+
+        </div>
+
+        <div class="mb-3">
+
+            <label asp-for="IsSuitable"
+                   class="form-label"></label>
+
+            <select asp-for="IsSuitable"
+                    class="form-select">
+
+                <option value="">Select Suitability</option>
+                <option value="true">Yes</option>
+                <option value="false">No</option>
+
+            </select>
+
+            <span asp-validation-for="IsSuitable"
+                  class="text-danger"></span>
+
+        </div>
+
+        <div class="mb-3">
+
+            <label asp-for="Status"
+                   class="form-label"></label>
+
+            <select asp-for="Status"
+                    class="form-select">
+
+                <option value="">Select Decision</option>
+                <option value="Approved">Approved</option>
+                <option value="Rejected">Rejected</option>
+
+            </select>
+
+            <span asp-validation-for="Status"
+                  class="text-danger"></span>
+
+        </div>
+
+        <div class="mb-3">
+
+            <label asp-for="Recommendations"
+                   class="form-label"></label>
+
+            <textarea asp-for="Recommendations"
+                      class="form-control"
+                      rows="4"></textarea>
+
+            <span asp-validation-for="Recommendations"
+                  class="text-danger"></span>
+
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Submit Verification
+        </button>
+
+        <a asp-action="Quotations"
+           asp-route-id="@Model.SupplyRequestId"
+           class="btn btn-secondary">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
