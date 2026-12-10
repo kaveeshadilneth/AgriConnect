@@ -1,8 +1,210 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model List<AgriConnect.Web.Models.MarketplaceModel>
+
+@{
+    ViewData["Title"] = "AgriConnect";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container mt-4">
+
+    <div class="text-center mb-4">
+        <h1 class="text-success">Welcome to AgriConnect</h1>
+        <p>
+            Connecting farmers, suppliers and agriculture officers.
+        </p>
+    </div>
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-5">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h3 class="text-center mb-4">
+                        Login
+                    </h3>
+
+                    <form id="loginForm"
+                          method="post"
+                          action="@Url.Action("Login", "Farmer")">
+
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label for="role" class="form-label">
+                                Select Role
+                            </label>
+
+                            <select id="role"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">
+                                    Select your role
+                                </option>
+
+                                <option value="@Url.Action("Login", "Farmer")">
+                                    Farmer
+                                </option>
+
+                                <option value="@Url.Action("Login", "Supplier")">
+                                    Supplier
+                                </option>
+
+                                <option value="@Url.Action("Login", "Officer")">
+                                    Agriculture Officer
+                                </option>
+
+                                <option value="@Url.Action("Login", "Admin")">
+                                    Administrator
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Email" class="form-label">
+                                Email
+                            </label>
+
+                            <input type="email"
+                                   id="Email"
+                                   name="Email"
+                                   class="form-control"
+                                   autocomplete="username"
+                                   required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Password" class="form-label">
+                                Password
+                            </label>
+
+                            <input type="password"
+                                   id="Password"
+                                   name="Password"
+                                   class="form-control"
+                                   autocomplete="current-password"
+                                   required />
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-success w-100">
+                            Login
+                        </button>
+
+                    </form>
+
+                    <hr />
+
+                    <div class="text-center">
+
+                        <a asp-controller="Farmer"
+                           asp-action="Register">
+                            Register as Farmer
+                        </a>
+
+                        <span> | </span>
+
+                        <a asp-controller="Supplier"
+                           asp-action="Register">
+                            Register as Supplier
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <hr class="my-5" />
+
+    <h2 class="text-success">
+        Available Crops
+    </h2>
+
+    <p>
+        Browse available crops and contact farmers directly.
+    </p>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.Error
+        </div>
+    }
+    else if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">
+            No crop listings are currently available.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-striped">
+
+                <thead class="table-success">
+
+                    <tr>
+                        <th>Crop Name</th>
+                        <th>Quantity</th>
+                        <th>Price (Rs.)</th>
+                        <th>Location</th>
+                        <th>Farmer Name</th>
+                        <th>Contact Number</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var crop in Model)
+                    {
+                        <tr>
+                            <td>@crop.CropName</td>
+                            <td>@crop.Quantity</td>
+                            <td>@crop.Price.ToString("N2")</td>
+                            <td>@crop.Location</td>
+                            <td>@crop.FullName</td>
+                            <td>@crop.PhoneNumber</td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
 </div>
+
+@section Scripts {
+
+    <script>
+
+        document.getElementById("loginForm")
+            .addEventListener("submit", function (event) {
+
+                const role =
+                    document.getElementById("role").value;
+
+                if (!role) {
+                    event.preventDefault();
+                    return;
+                }
+
+                this.action = role;
+
+            });
+
+    </script>
+
+}
